@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>هدية السنة الجديدة ٢٠٢٧ — همس</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Alexandria:wght@300;400;600;700&family=Great+Vibes&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-burgundy-top: #260409;
+      --bg-burgundy-bottom: #120103;
+      --cream: #f7f2ea;
+      --gold: #e6c88c;
+      --velvet: #5a0b17;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 18%, #3c0710 0%, var(--bg-burgundy-top) 45%, var(--bg-burgundy-bottom) 100%);
+      color: var(--cream);
+      font-family: 'Alexandria', 'Amiri', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-script-en {
+      font-family: 'Great Vibes', cursive;
+    }
+
+    .font-arabic-serif {
+      font-family: 'Amiri', serif;
+    }
+
+    .font-ruqaa {
+      font-family: 'Aref Ruqaa', serif;
+    }
+
+    /* Subtle floating bokeh canvas */
+    #bokeh-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Confetti canvas overlay */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    /* Gentle shake animation when gift is locked */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      20% { transform: translateX(-8px) rotate(-1.5deg); }
+      40% { transform: translateX(8px) rotate(1.5deg); }
+      60% { transform: translateX(-6px) rotate(-1deg); }
+      80% { transform: translateX(6px) rotate(1deg); }
+    }
+
+    .animate-shake {
+      animation: gentleShake 0.45s ease-in-out;
+    }
+
+    /* Envelope glow */
+    .envelope-card {
+      background: linear-gradient(145deg, #4b0712 0%, #2a0309 65%, #190104 100%);
+      border: 1px solid rgba(230, 200, 140, 0.25);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    /* Cream paper letter card */
+    .letter-paper {
+      background: linear-gradient(180deg, #fbf7f0 0%, var(--cream) 100%);
+      color: #2c080f;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(90, 11, 23, 0.12);
+    }
+
+    /* 3D-like velvet ribbon bow on top-left corner */
+    .velvet-ribbon-corner {
+      position: absolute;
+      top: -10px;
+      left: -10px;
+      width: 128px;
+      height: 128px;
+      pointer-events: none;
+      z-index: 10;
+      filter: drop-shadow(0 10px 14px rgba(30, 0, 6, 0.45));
+    }
+
+    /* Polaroid frame */
+    .polaroid {
+      background: #f8f3ea;
+      padding: 12px 12px 18px 12px;
+      border-radius: 10px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65);
+      color: #380710;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #140104;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(230, 200, 140, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="relative selection:bg-[#7d1122] selection:text-[#f7f2ea]">
+
+  <!-- Floating Bokeh Background -->
+  <canvas id="bokeh-canvas"></canvas>
+  <!-- Confetti Transition Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Toast / Message Box (never alert) -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 px-5 py-3 rounded-2xl bg-[#2d040c]/95 border border-[#e6c88c]/40 text-[#f7f2ea] text-sm shadow-2xl backdrop-blur-md text-center max-w-[90vw]">
+    رسالة تنبيه
+  </div>
+
+  <!-- Top Utility Bar -->
+  <header class="relative z-20 w-full max-w-xl mx-auto px-4 pt-4 flex items-center justify-between gap-2">
+    <button
+      id="open-customize-btn"
+      type="button"
+      class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-[#e6c88c]/25 text-xs sm:text-sm text-[#f7f2ea] transition active:scale-95"
+    >
+      <span>🎨</span>
+      <span>تخصيص الصور والأغنية</span>
+    </button>
+
+    <div class="flex items-center gap-2">
+      <button
+        id="preview-unlock-btn"
+        type="button"
+        class="px-3 py-2 rounded-xl bg-[#5a0b17]/70 hover:bg-[#780e1f] border border-[#e6c88c]/30 text-[11px] sm:text-xs text-[#e6c88c] transition active:scale-95"
+        title="فتح معاينة تجريبية قبل ٢٠٢٧"
+      >
+        معاينة تجريبية (Preview Unlock)
+      </button>
+      <button
+        id="relock-btn"
+        type="button"
+        class="hidden px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-[11px] sm:text-xs text-[#f7f2ea]/80 transition active:scale-95"
+      >
+        إعادة قفل العداد
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="relative z-20 w-full max-w-md mx-auto px-4 pb-16 pt-4">
+
+    <!-- 1. COUNTDOWN LOCK SCREEN -->
+    <section id="lock-screen" class="flex flex-col items-center text-center py-6 sm:py-10 space-y-7">
+      <div class="space-y-1">
+        <div class="text-5xl sm:text-6xl font-arabic-serif tracking-[0.22em] text-[#f7f2ea] drop-shadow">
+          2027
+        </div>
+        <div class="text-[11px] tracking-[0.35em] uppercase text-[#e6c88c]/85">
+          NEW YEAR · عدّاد السنة الجديدة
+        </div>
+        <div class="font-script-en text-4xl sm:text-5xl text-[#f7f2ea]/95 pt-1">
+          Countdown
+        </div>
+      </div>
+
+      <!-- Countdown Units (RTL friendly with explicit LTR numbers) -->
+      <div dir="ltr" class="w-full grid grid-cols-4 gap-2 sm:gap-3 items-center">
+        <div class="rounded-2xl bg-black/30 border border-[#e6c88c]/20 py-3 px-2 backdrop-blur-sm">
+          <div id="cd-days" class="text-2xl sm:text-3xl font-arabic-serif text-[#f7f2ea]">00</div>
+          <div class="text-[10px] tracking-[0.18em] text-[#e6c88c]/75 mt-1">DAYS</div>
+        </div>
+        <div class="rounded-2xl bg-black/30 border border-[#e6c88c]/20 py-3 px-2 backdrop-blur-sm">
+          <div id="cd-hours" class="text-2xl sm:text-3xl font-arabic-serif text-[#f7f2ea]">00</div>
+          <div class="text-[10px] tracking-[0.18em] text-[#e6c88c]/75 mt-1">HOURS</div>
+        </div>
+        <div class="rounded-2xl bg-black/30 border border-[#e6c88c]/20 py-3 px-2 backdrop-blur-sm">
+          <div id="cd-minutes" class="text-2xl sm:text-3xl font-arabic-serif text-[#f7f2ea]">00</div>
+          <div class="text-[10px] tracking-[0.18em] text-[#e6c88c]/75 mt-1">MINUTES</div>
+        </div>
+        <div class="rounded-2xl bg-black/30 border border-[#e6c88c]/20 py-3 px-2 backdrop-blur-sm">
+          <div id="cd-seconds" class="text-2xl sm:text-3xl font-arabic-serif text-[#f7f2ea]">00</div>
+          <div class="text-[10px] tracking-[0.18em] text-[#e6c88c]/75 mt-1">SECONDS</div>
+        </div>
+      </div>
+
+      <!-- Arabic Lock Hint -->
+      <p class="text-sm sm:text-base text-[#f7f2ea]/85 leading-relaxed px-2">
+        الهدية مش هتتفتح إلا لما السنة الجديدة تبدأ — ارجعي ليلة ٣١ ديسمبر الساعة ١٢ ❤️
+      </p>
+
+      <!-- Strictly Locked Gift Envelope -->
+      <div id="locked-gift-box" class="w-full pt-2">
+        <button
+          id="locked-gift-btn"
+          type="button"
+          class="envelope-card relative w-full rounded-3xl p-7 flex flex-col items-center justify-center gap-3 cursor-pointer transition hover:border-[#e6c88c]/50"
+        >
+          <span class="font-script-en text-3xl text-[#e6c88c]">For Hams</span>
+          <!-- SVG Envelope with Wax Seal & Lock -->
+          <svg class="w-28 h-20" viewBox="0 0 160 110" fill="none" aria-hidden="true">
+            <rect x="8" y="14" width="144" height="88" rx="12" fill="#3a050e" stroke="#e6c88c" stroke-opacity="0.45" stroke-width="1.5"/>
+            <path d="M12 18 L80 66 L148 18" stroke="#e6c88c" stroke-opacity="0.5" stroke-width="1.5" fill="none"/>
+            <path d="M12 98 L64 56 M148 98 L96 56" stroke="#e6c88c" stroke-opacity="0.25" stroke-width="1.2"/>
+            <circle cx="80" cy="64" r="18" fill="#8b1124" stroke="#e6c88c" stroke-opacity="0.8" stroke-width="1.5"/>
+            <path d="M74 63V59a6 6 0 0 1 12 0v4M72 63h16v10H72z" stroke="#f7f2ea" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div class="flex items-center gap-2 text-xs text-[#e6c88c] tracking-wide">
+            <span>🔒</span>
+            <span>مقفولة حتى بداية ٢٠٢٧</span>
+          </div>
+        </button>
+        <div id="lock-feedback" class="mt-3 min-h-[24px] text-xs text-[#f7f2ea]/80"></div>
+      </div>
+    </section>
+
+    <!-- 2. UNLOCKED GIFT EXPERIENCE -->
+    <section id="unlocked-experience" class="hidden space-y-12 py-4">
+
+      <!-- Happy New Year Banner -->
+      <div class="text-center space-y-2 pt-2">
+        <div class="font-script-en text-5xl text-[#e6c88c]">Happy New Year</div>
+        <h1 class="font-ruqaa text-3xl sm:text-4xl text-[#f7f2ea] leading-snug">
+          سنة جديدة سعيدة يا همس ❤️❤️
+        </h1>
+        <p class="text-xs text-[#f7f2ea]/70">اسحبي لتحت واستمتعي بكل تفصيلة معمولة عشانك</p>
+      </div>
+
+      <!-- 3. LOVE LETTER CARD WITH 3D VELVET BOW -->
+      <article class="letter-paper relative rounded-3xl p-6 sm:p-8 pt-12 overflow-visible">
+        <!-- 3D-like Velvet Burgundy Ribbon Bow (Top-Left) -->
+        <svg class="velvet-ribbon-corner" viewBox="0 0 140 140" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="velvetGrad" x1="0" y1="0" x2="140" y2="140" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#9e1429"/>
+              <stop offset="50%" stop-color="#5a0b17"/>
+              <stop offset="100%" stop-color="#2a0208"/>
+            </linearGradient>
+          </defs>
+          <!-- Corner bands -->
+          <path d="M0 32 L108 0 L124 18 L0 58 Z" fill="url(#velvetGrad)"/>
+          <path d="M32 0 L0 108 L18 124 L58 0 Z" fill="url(#velvetGrad)"/>
+          <!-- Left loop -->
+          <path d="M34 30 C8 12, 4 58, 36 52 Z" fill="#7a0d1e"/>
+          <!-- Top loop -->
+          <path d="M30 34 C12 8, 58 4, 52 36 Z" fill="#8d1124"/>
+          <!-- Center knot -->
+          <ellipse cx="38" cy="38" rx="14" ry="14" fill="url(#velvetGrad)" stroke="#e6c88c" stroke-opacity="0.35" stroke-width="1"/>
+        </svg>
+
+        <div class="space-y-4 text-right font-arabic-serif text-lg sm:text-xl leading-[2.05] text-[#2a060d]">
+          <p class="font-bold text-2xl text-[#6c0b1a]">يا همس قلبي ❤️،</p>
+          <p>
+            عدّت سنة كاملة، بس أجمل ما فيها إنك كنتي دايمًا النور اللي بيطمن روحي ويهوّن عليّ كل تعب. وجودك في حياتي مش مجرد صدفة، ده أجمل رزق ودعوة استجابت ❤️.
+          </p>
+          <p>
+            في ٢٠٢٧ بتمنالك ضحكة ما تفارقش وشك، وراحة بال تملي أيامك، وفضل دايمًا جنبي زي ما انتي أغلى وأحن حد في الدنيا.
+          </p>
+          <p class="text-[#6c0b1a] font-bold pt-2">
+            من قلب يحبك ❤️❤️
+          </p>
+        </div>
+      </article>
+
+      <!-- 4. FAVORITE SONG PLAYER -->
+      <section class="envelope-card rounded-3xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-[11px] uppercase tracking-[0.2em] text-[#e6c88c]/80">MY FAVORITE SONG</div>
+            <h2 class="text-lg font-semibold text-[#f7f2ea]">أغنيتي المفضلة</h2>
+          </div>
+          <span class="text-2xl">🎶</span>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <div class="w-16 h-16 rounded-2xl bg-[#5a0b17] border border-[#e6c88c]/30 flex items-center justify-center text-2xl shrink-0 shadow-inner">
+            ❤️
+          </div>
+          <div class="flex-1 min-w-0">
+            <div id="song-title" class="text-sm font-semibold text-[#f7f2ea] truncate">لحن البدايات الجديدة (همس)</div>
+            <div id="song-subtitle" class="text-xs text-[#e6c88c]/75 truncate">اضغطي تشغيل أو ارفعي أغنيتك الخاصة</div>
+          </div>
+          <button
+            id="play-pause-btn"
+            type="button"
+            class="w-12 h-12 rounded-full bg-[#e6c88c] text-[#260409] flex items-center justify-center font-bold text-lg shadow-lg hover:bg-[#f2dca9] transition active:scale-95 shrink-0"
+            aria-label="تشغيل أو إيقاف الأغنية"
+          >
+            ▶
+          </button>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="space-y-1.5">
+          <input
+            id="audio-progress"
+            type="range"
+            min="0"
+            max="100"
+            value="0"
+            class="w-full accent-[#e6c88c] cursor-pointer h-1.5 rounded-lg"
+          />
+          <div class="flex justify-between text-[11px] text-[#f7f2ea]/65" dir="ltr">
+            <span id="current-time">0:00</span>
+            <span id="duration-time">0:00</span>
+          </div>
+        </div>
+
+        <!-- Audio Upload / URL -->
+        <div class="pt-2 border-t border-white/10 space-y-2">
+          <label class="block text-xs text-[#e6c88c]/90">ارفع أغنية من جهازك (MP3 / Audio):</label>
+          <input
+            id="audio-file-input"
+            type="file"
+            accept="audio/*"
+            class="block w-full text-xs text-[#f7f2ea]/80 file:mr-0 file:ml-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:bg-[#5a0b17] file:text-[#f7f2ea] hover:file:bg-[#770e1f] cursor-pointer"
+          />
+          <div class="flex gap-2">
+            <input
+              id="audio-url-input"
+              type="url"
+              placeholder="أو الصق رابط أغنية مباشر (URL)..."
+              class="flex-1 rounded-xl bg-black/35 border border-white/15 px-3 py-2 text-xs text-[#f7f2ea] placeholder:text-white/40 focus:outline-none focus:border-[#e6c88c]"
+            />
+            <button
+              id="apply-audio-url-btn"
+              type="button"
+              class="px-3 py-2 rounded-xl bg-[#e6c88c]/20 hover:bg-[#e6c88c]/30 border border-[#e6c88c]/40 text-xs text-[#e6c88c] transition"
+            >
+              تطبيق
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. MEMORIES OF THE YEAR CAROUSEL -->
+      <section class="space-y-4">
+        <div class="text-center space-y-1">
+          <div class="font-script-en text-3xl text-[#e6c88c]">Memories of the Year</div>
+          <h2 class="text-xl font-semibold text-[#f7f2ea]">ذكريات السنة</h2>
+        </div>
+
+        <div
+          id="carousel-viewport"
+          class="relative w-full select-none touch-pan-y"
+        >
+          <div id="polaroid-card" class="polaroid mx-auto max-w-[330px]">
+            <div class="relative aspect-[4/5] w-full rounded-md overflow-hidden bg-[#2b040b]">
+              <img
+                id="memory-img"
+                src="https://placehold.co/600x750/3b0711/f7f2ea?text=January+%7C+%D9%8A%D9%86%D8%A7%D9%8A%D8%B1"
+                alt="ذكرى الشهر"
+                onerror="this.src='https://placehold.co/600x750/3b0711/f7f2ea?text=Hams+%26+2027'"
+                class="w-full h-full object-cover"
+              />
+            </div>
+            <div class="pt-3 flex items-center justify-between px-1">
+              <span id="memory-month-ar" class="font-ruqaa text-2xl text-[#5a0b17]">يناير</span>
+              <span id="memory-counter" class="text-xs text-[#5a0b17]/70 font-medium">1 / 7</span>
+            </div>
+            <p id="memory-caption" class="text-xs text-[#3b0711]/80 mt-1 px-1">
+              بداية حكايتنا الحلوة يا همس ❤️
+            </p>
+          </div>
+
+          <!-- Navigation Buttons -->
+          <div class="flex items-center justify-center gap-4 mt-4">
+            <button
+              id="prev-memory-btn"
+              type="button"
+              class="px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-[#e6c88c]/30 text-sm text-[#f7f2ea] transition active:scale-95"
+            >
+              → السابق
+            </button>
+            <button
+              id="next-memory-btn"
+              type="button"
+              class="px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-[#e6c88c]/30 text-sm text-[#f7f2ea] transition active:scale-95"
+            >
+              التالي ←
+            </button>
+          </div>
+
+          <!-- Quick Replace Photo for Current Month -->
+          <div class="mt-3 text-center">
+            <label class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#5a0b17]/80 hover:bg-[#760e1f] border border-[#e6c88c]/30 text-xs text-[#f7f2ea] cursor-pointer transition">
+              <span>📷 تغيير صورة هذا الشهر</span>
+              <input id="current-month-photo-input" type="file" accept="image/*" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. OUTRO SCREEN -->
+      <footer class="text-center py-8 space-y-4 border-t border-white/10">
+        <div class="font-script-en text-3xl text-[#e6c88c]">Made with love for Hams ❤️</div>
+        <div class="text-3xl font-arabic-serif text-[#f7f2ea]">Welcome 2027</div>
+        <p class="text-sm text-[#f7f2ea]/80 leading-relaxed max-w-xs mx-auto">
+          بتمنالك سنة مليانة حب وفرح ونجاح، ودايمًا في قلبي يا همس ❤️❤️
+        </p>
+      </footer>
+    </section>
+  </main>
+
+  <!-- CUSTOMIZE DRAWER / MODAL -->
+  <div id="customize-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-lg max-h-[88vh] overflow-y-auto rounded-3xl bg-[#220308] border border-[#e6c88c]/35 p-5 sm:p-6 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h3 class="text-lg font-bold text-[#e6c88c]">تخصيص الصور والأغنية</h3>
+        <button id="close-customize-btn" type="button" class="px-3 py-1 rounded-xl bg-white/10 text-sm text-[#f7f2ea]">✕</button>
+      </div>
+
+      <div class="space-y-2">
+        <label class="block text-xs text-[#e6c88c]">رفع أغنية (MP3 / Audio):</label>
+        <input id="modal-audio-input" type="file" accept="audio/*" class="block w-full text-xs text-[#f7f2ea]/85" />
+      </div>
+
+      <div class="space-y-3">
+        <div class="text-xs text-[#e6c88c]">صور شهور السنة (يناير، مارس، مايو، يوليو، سبتمبر، أكتوبر، ديسمبر):</div>
+        <div id="months-upload-list" class="space-y-2.5"></div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="reset-media-btn" type="button" class="px-4 py-2 rounded-xl bg-white/10 text-xs text-[#f7f2ea]">استعادة الافتراضي</button>
+        <button id="save-customize-btn" type="button" class="px-5 py-2 rounded-xl bg-[#e6c88c] text-[#260409] font-semibold text-xs">حفظ وإغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Target: January 1, 2027 00:00:00 local time
+      const TARGET_2027 = new Date(2027, 0, 1, 0, 0, 0).getTime();
+
+      // State
+      let isPreviewUnlocked = false;
+      let currentMemoryIndex = 0;
+      let touchStartX = 0;
+
+      const memories = [
+        { monthAr: 'يناير', monthEn: 'January', caption: 'بداية حكايتنا الحلوة يا همس ❤️', img: 'https://placehold.co/600x750/3b0711/f7f2ea?text=January+%7C+%D9%8A%D9%86%D8%A7%D9%8A%D8%B1' },
+        { monthAr: 'مارس', monthEn: 'March', caption: 'ضحكتك اللي بتخلي الربيع أجمل 🌸', img: 'https://placehold.co/600x750/470815/f7f2ea?text=March+%7C+%D9%85%D8%A7%D8%B1%D8%B3' },
+        { monthAr: 'مايو', monthEn: 'May', caption: 'تفاصيل صغيرة بس بتعيش في القلب ❤️', img: 'https://placehold.co/600x750/36050e/f7f2ea?text=May+%7C+%D9%85%D8%A7%D9%8A%D9%88' },
+        { monthAr: 'يوليو', monthEn: 'July', caption: 'دفء الصيف وأنتي جنبي ✨', img: 'https://placehold.co/600x750/4f0a18/f7f2ea?text=July+%7C+%D9%8A%D9%88%D9%84%D9%8A%D9%88' },
+        { monthAr: 'سبتمبر', monthEn: 'September', caption: 'أحلى أيام السنة كانت معاكي ❤️', img: 'https://placehold.co/600x750/3d0611/f7f2ea?text=September+%7C+%D8%B3%D8%A8%D8%AA%D9%85%D8%A8%D8%B1' },
+        { monthAr: 'أكتوبر', monthEn: 'October', caption: 'سهرة وذكريات ما تتنسيش 🎬', img: 'https://placehold.co/600x750/490816/f7f2ea?text=October+%7C+%D8%A3%D9%83%D8%AA%D9%88%D8%A8%D8%B1' },
+        { monthAr: 'ديسمبر', monthEn: 'December', caption: 'ختام السنة بأغلى إنسانة ❤️❤️', img: 'https://placehold.co/600x750/580a19/f7f2ea?text=December+%7C+%D8%AF%D9%8A%D8%B3%D9%85%D8%A8%D8%B1' }
+      ];
+
+      // DOM elements
+      const lockScreen = document.getElementById('lock-screen');
+      const unlockedExperience = document.getElementById('unlocked-experience');
+      const lockedGiftBtn = document.getElementById('locked-gift-btn');
+      const lockFeedback = document.getElementById('lock-feedback');
+      const previewUnlockBtn = document.getElementById('preview-unlock-btn');
+      const relockBtn = document.getElementById('relock-btn');
+      const toastEl = document.getElementById('toast');
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('opacity-0');
+        toastEl.classList.add('opacity-100');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => {
+          toastEl.classList.remove('opacity-100');
+          toastEl.classList.add('opacity-0');
+        }, 2800);
+      }
+
+      // Load saved image previews from localStorage if available
+      function loadSavedMemories() {
+        try {
+          const saved = JSON.parse(localStorage.getItem('hams_2027_memories') || '{}');
+          memories.forEach((m, idx) => {
+            if (saved[idx]) m.img = saved[idx];
+          });
+        } catch (err) {
+          console.warn('Could not load saved memories:', err);
+        }
+      }
+
+      function saveMemories() {
+        try {
+          const map = {};
+          memories.forEach((m, idx) => {
+            if (m.img && m.img.startsWith('data:image')) {
+              map[idx] = m.img;
+            }
+          });
+          localStorage.setItem('hams_2027_memories', JSON.stringify(map));
+        } catch (err) {
+          console.warn('Storage quota or error saving memories:', err);
+        }
+      }
+
+      // Confetti system
+      const confettiCanvas = document.getElementById('confetti-canvas');
+      const confettiCtx = confettiCanvas.getContext('2d');
+      let confettiParticles = [];
+      let confettiActive = false;
+
+      function resizeCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        confettiCanvas.width = window.innerWidth * dpr;
+        confettiCanvas.height = window.innerHeight * dpr;
+        confettiCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        bokehCanvas.width = window.innerWidth * dpr;
+        bokehCanvas.height = window.innerHeight * dpr;
+        bokehCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function triggerConfetti() {
+        const colors = ['#e6c88c', '#8b1124', '#f7f2ea', '#ffffff', '#c59b4b'];
+        confettiParticles = Array.from({ length: 130 }, () => ({
+          x: Math.random() * window.innerWidth,
+          y: -20 - Math.random() * window.innerHeight * 0.5,
+          w: 6 + Math.random() * 7,
+          h: 4 + Math.random() * 5,
+          vy: 2.2 + Math.random() * 3.8,
+          vx: (Math.random() - 0.5) * 2.5,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.16,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1
+        }));
+        confettiActive = true;
+      }
+
+      function updateConfetti() {
+        if (!confettiActive) return;
+        confettiCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        let alive = 0;
+        for (const p of confettiParticles) {
+          p.y += p.vy;
+          p.x += p.vx + Math.sin(p.y * 0.02) * 0.6;
+          p.rot += p.vRot;
+          if (p.y > window.innerHeight + 30) {
+            p.alpha -= 0.05;
+          }
+          if (p.alpha > 0) {
+            alive++;
+            confettiCtx.save();
+            confettiCtx.globalAlpha = Math.max(0, p.alpha);
+            confettiCtx.translate(p.x, p.y);
+            confettiCtx.rotate(p.rot);
+            confettiCtx.fillStyle = p.color;
+            confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            confettiCtx.restore();
+          }
+        }
+        if (alive === 0) confettiActive = false;
+      }
+
+      // Floating Bokeh background
+      const bokehCanvas = document.getElementById('bokeh-canvas');
+      const bokehCtx = bokehCanvas.getContext('2d');
+      const bokehDots = Array.from({ length: 42 }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: 1 + Math.random() * 2.6,
+        vy: 0.18 + Math.random() * 0.45,
+        alpha: 0.15 + Math.random() * 0.55,
+        phase: Math.random() * Math.PI * 2
+      }));
+
+      function updateBokeh() {
+        bokehCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        for (const d of bokehDots) {
+          d.y -= d.vy;
+          d.phase += 0.02;
+          if (d.y < -10) {
+            d.y = window.innerHeight + 10;
+            d.x = Math.random() * window.innerWidth;
+          }
+          const pulse = d.alpha * (0.65 + 0.35 * Math.sin(d.phase));
+          bokehCtx.beginPath();
+          bokehCtx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          bokehCtx.fillStyle = `rgba(247, 235, 214, ${pulse.toFixed(3)})`;
+          bokehCtx.fill();
+        }
+      }
+
+      function animationLoop() {
+        updateBokeh();
+        updateConfetti();
+        requestAnimationFrame(animationLoop);
+      }
+
+      // Countdown logic
+      const cdDays = document.getElementById('cd-days');
+      const cdHours = document.getElementById('cd-hours');
+      const cdMinutes = document.getElementById('cd-minutes');
+      const cdSeconds = document.getElementById('cd-seconds');
+
+      function pad2(n) {
+        return String(Math.max(0, n)).padStart(2, '0');
+      }
+
+      function unlockGift(withConfetti) {
+        lockScreen.classList.add('hidden');
+        unlockedExperience.classList.remove('hidden');
+        relockBtn.classList.remove('hidden');
+        if (withConfetti) triggerConfetti();
+      }
+
+      function lockGift() {
+        isPreviewUnlocked = false;
+        unlockedExperience.classList.add('hidden');
+        lockScreen.classList.remove('hidden');
+        relockBtn.classList.add('hidden');
+        showToast('تمت إعادة قفل العداد 🔒');
+      }
+
+      function updateCountdown() {
+        const diff = TARGET_2027 - Date.now();
+        if (diff <= 0) {
+          cdDays.textContent = '00';
+          cdHours.textContent = '00';
+          cdMinutes.textContent = '00';
+          cdSeconds.textContent = '00';
+          if (lockScreen && !lockScreen.classList.contains('hidden')) {
+            unlockGift(true);
+          }
+          return;
+        }
+        const totalSec = Math.floor(diff / 1000);
+        const days = Math.floor(totalSec / 86400);
+        const hours = Math.floor((totalSec % 86400) / 3600);
+        const minutes = Math.floor((totalSec % 3600) / 60);
+        const seconds = totalSec % 60;
+
+        cdDays.textContent = pad2(days);
+        cdHours.textContent = pad2(hours);
+        cdMinutes.textContent = pad2(minutes);
+        cdSeconds.textContent = pad2(seconds);
+      }
+
+      // Strictly locked while time > 0 unless preview unlocked
+      lockedGiftBtn.addEventListener('click', () => {
+        const remaining = TARGET_2027 - Date.now();
+        if (remaining > 0 && !isPreviewUnlocked) {
+          lockedGiftBtn.classList.remove('animate-shake');
+          void lockedGiftBtn.offsetWidth;
+          lockedGiftBtn.classList.add('animate-shake');
+          lockFeedback.textContent = 'الهدية مقفولة لحد بداية ٢٠٢٧ — تقدري تجربي المعاينة التجريبية من فوق.';
+          showToast('الهدية مش هتتفتح إلا لما السنة الجديدة تبدأ 🔒');
+        } else {
+          unlockGift(true);
+        }
+      });
+
+      previewUnlockBtn.addEventListener('click', () => {
+        isPreviewUnlocked = true;
+        unlockGift(true);
+        showToast('تم فتح المعاينة التجريبية 🎉');
+      });
+
+      relockBtn.addEventListener('click', lockGift);
+
+      // Audio Player
+      const audio = new Audio();
+      audio.preload = 'metadata';
+      const playPauseBtn = document.getElementById('play-pause-btn');
+      const progressEl = document.getElementById('audio-progress');
+      const currentTimeEl = document.getElementById('current-time');
+      const durationTimeEl = document.getElementById('duration-time');
+      const songTitleEl = document.getElementById('song-title');
+      const songSubtitleEl = document.getElementById('song-subtitle');
+      const audioFileInput = document.getElementById('audio-file-input');
+      const modalAudioInput = document.getElementById('modal-audio-input');
+      const audioUrlInput = document.getElementById('audio-url-input');
+      const applyAudioUrlBtn = document.getElementById('apply-audio-url-btn');
+
+      function formatTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return '0:00';
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return `${m}:${String(s).padStart(2, '0')}`;
+      }
+
+      function handleAudioFile(file) {
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        audio.src = url;
+        songTitleEl.textContent = file.name.replace(/\.[^/.]+$/, '');
+        songSubtitleEl.textContent = 'أغنية مرفوعة من جهازك';
+        audio.play().catch(() => {});
+        showToast('تم تحميل الأغنية بنجاح 🎶');
+      }
+
+      audioFileInput.addEventListener('change', (e) => handleAudioFile(e.target.files[0]));
+      modalAudioInput.addEventListener('change', (e) => handleAudioFile(e.target.files[0]));
+
+      applyAudioUrlBtn.addEventListener('click', () => {
+        const url = audioUrlInput.value.trim();
+        if (!url) {
+          showToast('من فضلك أدخل رابط أغنية صحيح');
+          return;
+        }
+        audio.src = url;
+        songTitleEl.textContent = 'أغنية مخصصة (رابط)';
+        songSubtitleEl.textContent = url;
+        audio.play().catch(() => showToast('تعذر تشغيل الرابط مباشرة'));
+      });
+
+      playPauseBtn.addEventListener('click', () => {
+        if (!audio.src) {
+          showToast('ارفعي ملف MP3 أو الصقي رابط أغنية أولاً 🎶');
+          return;
+        }
+        if (audio.paused) {
+          audio.play().catch(() => showToast('اضغطي مرة أخرى لتشغيل الصوت'));
+        } else {
+          audio.pause();
+        }
+      });
+
+      audio.addEventListener('play', () => { playPauseBtn.textContent = '❚❚'; });
+      audio.addEventListener('pause', () => { playPauseBtn.textContent = '▶'; });
+      audio.addEventListener('timeupdate', () => {
+        if (audio.duration) {
+          progressEl.value = (audio.currentTime / audio.duration) * 100;
+          currentTimeEl.textContent = formatTime(audio.currentTime);
+          durationTimeEl.textContent = formatTime(audio.duration);
+        }
+      });
+      progressEl.addEventListener('input', () => {
+        if (audio.duration) {
+          audio.currentTime = (progressEl.value / 100) * audio.duration;
+        }
+      });
+
+      // Memories Carousel
+      const memoryImg = document.getElementById('memory-img');
+      const memoryMonthAr = document.getElementById('memory-month-ar');
+      const memoryCounter = document.getElementById('memory-counter');
+      const memoryCaption = document.getElementById('memory-caption');
+      const polaroidCard = document.getElementById('polaroid-card');
+      const prevMemoryBtn = document.getElementById('prev-memory-btn');
+      const nextMemoryBtn = document.getElementById('next-memory-btn');
+      const currentMonthPhotoInput = document.getElementById('current-month-photo-input');
+      const carouselViewport = document.getElementById('carousel-viewport');
+
+      function renderMemory() {
+        const item = memories[currentMemoryIndex];
+        polaroidCard.style.opacity = '0.45';
+        polaroidCard.style.transform = 'scale(0.97)';
+        setTimeout(() => {
+          memoryImg.src = item.img;
+          memoryImg.alt = `ذكرى ${item.monthAr}`;
+          memoryMonthAr.textContent = item.monthAr;
+          memoryCounter.textContent = `${currentMemoryIndex + 1} / ${memories.length}`;
+          memoryCaption.textContent = item.caption;
+          polaroidCard.style.opacity = '1';
+          polaroidCard.style.transform = 'scale(1)';
+        }, 120);
+      }
+
+      prevMemoryBtn.addEventListener('click', () => {
+        currentMemoryIndex = (currentMemoryIndex - 1 + memories.length) % memories.length;
+        renderMemory();
+      });
+
+      nextMemoryBtn.addEventListener('click', () => {
+        currentMemoryIndex = (currentMemoryIndex + 1) % memories.length;
+        renderMemory();
+      });
+
+      // Swipe support
+      carouselViewport.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+
+      carouselViewport.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].screenX - touchStartX;
+        if (Math.abs(dx) > 45) {
+          if (dx > 0) {
+            currentMemoryIndex = (currentMemoryIndex - 1 + memories.length) % memories.length;
+          } else {
+            currentMemoryIndex = (currentMemoryIndex + 1) % memories.length;
+          }
+          renderMemory();
+        }
+      }, { passive: true });
+
+      function readImageFile(file, idx) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          memories[idx].img = reader.result;
+          saveMemories();
+          if (idx === currentMemoryIndex) renderMemory();
+          showToast(`تم تحديث صورة ${memories[idx].monthAr} 📷`);
+        };
+        reader.readAsDataURL(file);
+      }
+
+      currentMonthPhotoInput.addEventListener('change', (e) => {
+        readImageFile(e.target.files[0], currentMemoryIndex);
+      });
+
+      // Customize Modal
+      const customizeModal = document.getElementById('customize-modal');
+      const openCustomizeBtn = document.getElementById('open-customize-btn');
+      const closeCustomizeBtn = document.getElementById('close-customize-btn');
+      const saveCustomizeBtn = document.getElementById('save-customize-btn');
+      const resetMediaBtn = document.getElementById('reset-media-btn');
+      const monthsUploadList = document.getElementById('months-upload-list');
+
+      function buildMonthsUploadList() {
+        monthsUploadList.innerHTML = '';
+        memories.forEach((m, idx) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-3 p-2.5 rounded-2xl bg-black/30 border border-white/10';
+          row.innerHTML = `
+            <span class="text-xs font-semibold text-[#f7f2ea] w-20">${m.monthAr}</span>
+            <input type="file" accept="image/*" data-idx="${idx}" class="text-[11px] text-[#f7f2ea]/80 flex-1" />
+          `;
+          row.querySelector('input').addEventListener('change', (e) => {
+            readImageFile(e.target.files[0], idx);
+          });
+          monthsUploadList.appendChild(row);
+        });
+      }
+
+      openCustomizeBtn.addEventListener('click', () => {
+        buildMonthsUploadList();
+        customizeModal.classList.remove('hidden');
+        customizeModal.classList.add('flex');
+      });
+
+      function closeCustomize() {
+        customizeModal.classList.add('hidden');
+        customizeModal.classList.remove('flex');
+      }
+
+      closeCustomizeBtn.addEventListener('click', closeCustomize);
+      saveCustomizeBtn.addEventListener('click', () => {
+        saveMemories();
+        closeCustomize();
+        showToast('تم حفظ التخصيصات ❤️');
+      });
+
+      resetMediaBtn.addEventListener('click', () => {
+        localStorage.removeItem('hams_2027_memories');
+        window.location.reload();
+      });
+
+      // Init
+      window.addEventListener('resize', resizeCanvases);
+      loadSavedMemories();
+      resizeCanvases();
+      renderMemory();
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+      requestAnimationFrame(animationLoop);
+    })();
+  </script>
+</body>
+</html>
